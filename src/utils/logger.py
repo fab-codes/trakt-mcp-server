@@ -8,7 +8,7 @@ time; call setup_logging() from the process entry point.
 import logging
 import sys
 
-from src.config import AppConfig
+from src.config import get_logging_settings
 
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
@@ -25,7 +25,7 @@ def setup_logging() -> None:
     if root.handlers:
         return
 
-    level = AppConfig.LOG_LEVEL.upper()
+    level = get_logging_settings().log_level
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(logging.Formatter(LOG_FORMAT))
     root.addHandler(handler)

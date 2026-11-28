@@ -1,30 +1,85 @@
-import os
+"""Runtime configuration from environment variables and the project's .env file.
+
+Nothing is read or validated at import time. Call get_settings() (cached) when the
+values are needed; missing or invalid values raise ConfigurationError with a
+message that names the environment variables to fix.
+"""
+
+from functools import cache
 from pathlib import Path
+from typing import Literal, TypeVar
 
-from dotenv import load_dotenv
+from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
+# The .env at the repository root, whatever the current working directory is
+# (the file python-dotenv's lookup used to find). Real environment variables win.
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
-
-class AppConfig:
-    TRAKT_CLIENT_ID = os.getenv("TRAKT_CLIENT_ID")
-    TRAKT_ACCESS_TOKEN = os.getenv("TRAKT_ACCESS_TOKEN")
-    TRAKT_API_VERSION = os.getenv("TRAKT_API_VERSION")
-    PROJECT_ROOT = Path(__file__).parent.parent
-    LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
 
-def validate_config():
-    missing = []
-    if not AppConfig.TRAKT_CLIENT_ID:
-        missing.append("TRAKT_CLIENT_ID")
-    if not AppConfig.TRAKT_ACCESS_TOKEN:
-        missing.append("TRAKT_ACCESS_TOKEN")
-    if not AppConfig.TRAKT_API_VERSION:
-        missing.append("TRAKT_API_VERSION")
-
-    if missing:
-        raise ValueError(f"Missing environment variables: {missing}")
+class ConfigurationError(Exception):
+    """Raised when the configuration is missing or invalid."""
 
 
-validate_config()
+class LoggingSettings(BaseSettings):
+    """Settings needed to configure logging.
+
+    Separate from Settings so that logging can start even when the Trakt
+    credentials are missing.
+    """
+
+    model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore")
+
+    log_level: LogLevel = "INFO"
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _uppercase_log_level(cls, value: object) -> object:
+        return value.upper() if isinstance(value, str) else value
+
+
+class Settings(LoggingSettings):
+    """All runtime settings."""
+
+    trakt_client_id: str = Field(min_length=1)
+    trakt_access_token: SecretStr = Field(min_length=1)
+    trakt_api_version: str = Field(default="2", min_length=1)
+
+
+_SettingsT = TypeVar("_SettingsT", bound=BaseSettings)
+
+# Plain-language reasons for the most common errors; pydantic's message otherwise.
+_REASONS = {
+    "missing": "required",
+    "string_too_short": "must not be empty",
+    "too_short": "must not be empty",
+}
+
+
+def _load(settings_cls: type[_SettingsT]) -> _SettingsT:
+    try:
+        return settings_cls()
+    except ValidationError as exc:
+        # Field names and reasons only: never echo the input values (they may be secrets).
+        problems = "\n".join(
+            f"  - {'.'.join(str(part) for part in error['loc']).upper()}: "
+            f"{_REASONS.get(error['type'], error['msg'])}"
+            for error in exc.errors()
+        )
+        raise ConfigurationError(
+            f"Invalid configuration. Set these environment variables or add them to {ENV_FILE}:\n"
+            f"{problems}"
+        ) from None
+
+
+@cache
+def get_settings() -> Settings:
+    """Load and validate the settings on first use; later calls return the same object."""
+    return _load(Settings)
+
+
+def get_logging_settings() -> LoggingSettings:
+    """Load only the logging settings (the Trakt credentials are not required)."""
+    return _load(LoggingSettings)

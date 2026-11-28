@@ -8,7 +8,7 @@ from tenacity import (
     wait_exponential,
 )
 
-from src.config import AppConfig
+from src.config import get_settings
 from src.exceptions import (
     AuthenticationError,
     NetworkError,
@@ -38,6 +38,9 @@ class TraktAPIClient:
     def __init__(self) -> None:
         """Initialize the Trakt API client with advanced configuration."""
 
+        # Raises ConfigurationError (clear message) if the credentials are missing
+        settings = get_settings()
+
         # Configure timeouts
         timeout = httpx.Timeout(
             connect=5.0,  # Connection timeout
@@ -60,9 +63,9 @@ class TraktAPIClient:
             headers={
                 "Content-Type": "application/json",
                 "User-Agent": f"TraktMCPServer/{__version__}",
-                "trakt-api-version": AppConfig.TRAKT_API_VERSION,
-                "trakt-api-key": AppConfig.TRAKT_CLIENT_ID,
-                "Authorization": f"Bearer {AppConfig.TRAKT_ACCESS_TOKEN}",
+                "trakt-api-version": settings.trakt_api_version,
+                "trakt-api-key": settings.trakt_client_id,
+                "Authorization": f"Bearer {settings.trakt_access_token.get_secret_value()}",
             },
             follow_redirects=True,
             http2=True,
