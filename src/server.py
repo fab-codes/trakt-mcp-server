@@ -6,7 +6,7 @@ from fastmcp import FastMCP
 
 from src.api import TraktAPIClient
 from src.tools import register_all_tools
-from src.utils.logger import get_logger
+from src.utils.logger import get_logger, setup_logging
 from src.version import __version__
 
 logger = get_logger(__name__)
@@ -31,6 +31,9 @@ async def lifespan(server: FastMCP) -> AsyncIterator[AppContext]:
     - Runtime: Makes AppContext available to all tools via context
     - Shutdown: Closes connections gracefully (executed once at server stop)
     """
+    # No-op when main() already did it; needed when the entrypoint is src/server.py:mcp.
+    setup_logging()
+
     logger.info("Initializing Trakt API client...")
     api_client = TraktAPIClient()
 

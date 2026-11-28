@@ -1,37 +1,39 @@
+"""Logging setup.
+
+Logs go to stderr only: with the stdio transport, stdout carries the MCP
+protocol and must never receive anything else. Nothing is configured at import
+time; call setup_logging() from the process entry point.
+"""
+
 import logging
 import sys
 
 from src.config import AppConfig
 
+LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
-def setup_logging():
-    """Setup logging configuration"""
 
-    # Create logs directory
-    log_dir = AppConfig.PROJECT_ROOT / "logs"
-    log_dir.mkdir(exist_ok=True)
+def setup_logging() -> None:
+    """Send log records to stderr at the configured LOG_LEVEL.
 
-    if logging.getLogger().handlers:
+    Idempotent: if the root logger already has handlers (an earlier call, or a
+    host process that configured logging itself), it is left untouched. It is
+    called both by main() and by the server lifespan, so it also runs when the
+    server is started from `src/server.py:mcp` (FastMCP Cloud, `fastmcp run`).
+    """
+    root = logging.getLogger()
+    if root.handlers:
         return
 
-    # Configure logging
-    logging.basicConfig(
-        level=getattr(logging, AppConfig.LOG_LEVEL.upper()),
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        handlers=[
-            logging.FileHandler(log_dir / "app.log", encoding="utf-8"),
-            logging.StreamHandler(sys.stderr),
-        ],
-    )
+    level = AppConfig.LOG_LEVEL.upper()
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(logging.Formatter(LOG_FORMAT))
+    root.addHandler(handler)
+    root.setLevel(level)
 
-    logger = logging.getLogger(__name__)
-    logger.info(f"✅ Logging initialized - Level: {AppConfig.LOG_LEVEL} - Log dir: {log_dir}")
+    logging.getLogger(__name__).info("Logging initialized - Level: %s", level)
 
 
 def get_logger(name: str) -> logging.Logger:
     """Get logger instance"""
     return logging.getLogger(name)
-
-
-# Auto setup
-setup_logging()

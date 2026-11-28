@@ -8,7 +8,7 @@ enabling TV show tracking, watchlist management, and viewing history queries.
 import sys
 
 from src.server import mcp
-from src.utils.logger import get_logger
+from src.utils.logger import get_logger, setup_logging
 
 logger = get_logger(__name__)
 
@@ -18,9 +18,10 @@ def main() -> None:
     Entry point for the Trakt MCP server.
 
     Usage:
-        python -m trakt_mcp_server           # stdio (default)
-        python -m trakt_mcp_server --http    # Streamable HTTP on port 8000
+        uv run trakt-mcp           # stdio (default)
+        uv run trakt-mcp --http    # Streamable HTTP on port 8000
     """
+    setup_logging()
 
     try:
         if "--http" in sys.argv:
