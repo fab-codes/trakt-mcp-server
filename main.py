@@ -27,7 +27,9 @@ def main() -> None:
 
         if "--http" in sys.argv:
             logger.info("Starting Streamable HTTP server on port 8000...")
-            mcp.run(transport="http", host="0.0.0.0")
+            # Reject requests whose Host or Origin is not local (DNS rebinding from a
+            # web page), as the MCP spec requires: FastMCP leaves the check off by default.
+            mcp.run(transport="http", host="0.0.0.0", host_origin_protection=True)
         else:
             logger.info("Starting stdio server...")
             mcp.run(transport="stdio")
