@@ -1,7 +1,7 @@
 services:
   trakt-mcp-server:
     container_name: trakt-mcp-server
-    build: 
+    build:
       context: .
     ports:
       - "38000:8000"
@@ -9,14 +9,18 @@ services:
       - .env
     environment:
       - ENVIRONMENT=development
-    volumes:
-      - .:/app
-      - /app/__pycache__
     command: python -m main --http
+    # No bind mount of the source: use `docker compose watch` (or `up --watch`)
+    # for live sync. The image's virtualenv in /opt/venv is never shadowed.
     develop:
       watch:
-        - action: sync
-          path: ./
-          target: /app
+        - action: sync+restart
+          path: ./src
+          target: /app/src
+        - action: sync+restart
+          path: ./main.py
+          target: /app/main.py
         - action: rebuild
-          path: requirements.txt
+          path: pyproject.toml
+        - action: rebuild
+          path: uv.lock

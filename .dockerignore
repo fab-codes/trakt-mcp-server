@@ -1,1 +1,42 @@
-__pycache__/
+# Patterns are matched from the build-context root: use **/ for nested paths.
+
+# Secrets: configuration is passed at runtime (env_file / environment)
+.env
+.env.*
+
+# Version control
+.git
+.gitignore
+
+# Virtual environments (the image builds its own in /opt/venv)
+venv/
+.venv/
+
+# Python caches and build artifacts
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Logs
+**/logs/
+**/*.log
+
+# Tests and dev-only files
+tests/
+*.insomnia_collection
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Editors / OS
+.vscode/
+.idea/
+**/.DS_Store
+**/Thumbs.db
