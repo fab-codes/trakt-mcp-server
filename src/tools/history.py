@@ -3,6 +3,7 @@ from typing import Annotated
 from fastmcp import Context, FastMCP
 from pydantic import Field
 
+from src.context import get_api_client
 from src.formatters import format_show_progress, format_watched_shows
 from src.utils.logger import get_logger
 
@@ -40,7 +41,7 @@ def register_history_tools(mcp: FastMCP) -> None:
         """
         logger.info("Fetching watched shows...")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.get_watched_shows()
 
         return format_watched_shows(data)
@@ -86,7 +87,7 @@ def register_history_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Fetching progress for show {show_id}")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.get_show_progress(show_id)
 
         return format_show_progress(data)

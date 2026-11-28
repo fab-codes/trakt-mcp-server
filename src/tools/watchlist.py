@@ -3,6 +3,7 @@ from typing import Annotated
 from fastmcp import Context, FastMCP
 from pydantic import Field
 
+from src.context import get_api_client
 from src.formatters import format_watchlist
 from src.utils.logger import get_logger
 
@@ -54,7 +55,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Adding show {show_id} to watchlist...")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.add_to_watchlist(show_id)
 
         added = data.get("added", {}).get("shows", 0)
@@ -87,7 +88,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Removing show {show_id} from watchlist...")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.remove_from_watchlist(show_id)
 
         deleted = data.get("deleted", {}).get("shows", 0)
@@ -125,7 +126,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info("Fetching watchlist...")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.get_watchlist()
 
         return format_watchlist(data)
@@ -174,7 +175,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Marking episode {episode_id} as watched")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.mark_episode_as_watched(episode_id)
 
         added = data.get("added", {}).get("episodes", 0)

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastmcp import Context, FastMCP
 from pydantic import Field
 
+from src.context import get_api_client
 from src.formatters import (
     format_search_results,
     format_show_all_episodes,
@@ -50,7 +51,7 @@ def register_discovery_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Searching for: {query}")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.search_shows(query)
 
         return format_search_results(query, data)
@@ -100,7 +101,7 @@ def register_discovery_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Fetching all episodes overview for show ID: {show_id}")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.get_show_all_episodes(show_id)
 
         return format_show_all_episodes(data)
@@ -154,7 +155,7 @@ def register_discovery_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Fetching detailed episodes for show ID: {show_id}, season {season}")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.get_show_season_episodes(show_id, season)
 
         return format_show_season_episodes(data, season)
@@ -191,7 +192,7 @@ def register_discovery_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Fetching {limit} trending shows...")
 
-        api = ctx.lifespan_context.api_client
+        api = get_api_client(ctx)
         data = await api.get_trending_shows(limit)
 
         return format_trending_shows(data)

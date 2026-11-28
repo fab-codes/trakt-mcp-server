@@ -108,7 +108,8 @@ class TraktAPIClient:
             if response.status_code == 204 or not response.content:
                 return {}
 
-            return response.json()
+            data: dict[str, Any] | list[dict[str, Any]] = response.json()
+            return data
 
         except httpx.HTTPStatusError as e:
             # Client errors (4xx) - don't retry
