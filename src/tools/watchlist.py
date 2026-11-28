@@ -18,10 +18,13 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def add_to_watchlist(
         ctx: Context,
-        show_id: Annotated[str, Field(
-            description="Trakt show ID (numeric) obtained from search_shows",
-            pattern=r"^[0-9]+$"
-        )]
+        show_id: Annotated[
+            str,
+            Field(
+                description="Trakt show ID (numeric) obtained from search_shows",
+                pattern=r"^[0-9]+$",
+            ),
+        ],
     ) -> str:
         """
         Add a TV show to the user's Trakt.tv watchlist for later viewing.
@@ -53,7 +56,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
 
         api = ctx.request_context.lifespan_context.api_client
         data = await api.add_to_watchlist(show_id)
-        
+
         added = data.get("added", {}).get("shows", 0)
         return f"✓ Successfully added {added} show(s) to your watchlist."
 
@@ -63,10 +66,9 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def remove_from_watchlist(
         ctx: Context,
-        show_id: Annotated[str, Field(
-            description="Trakt show ID (numeric) to remove",
-            pattern=r"^[0-9]+$"
-        )]
+        show_id: Annotated[
+            str, Field(description="Trakt show ID (numeric) to remove", pattern=r"^[0-9]+$")
+        ],
     ) -> str:
         """
         Remove a TV show from the user's Trakt.tv watchlist.
@@ -87,7 +89,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
 
         api = ctx.request_context.lifespan_context.api_client
         data = await api.remove_from_watchlist(show_id)
-        
+
         deleted = data.get("deleted", {}).get("shows", 0)
         return f"✓ Successfully removed {deleted} show(s) from your watchlist."
 
@@ -95,9 +97,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
     # GET WATCHLIST
     # ================================================================
     @mcp.tool()
-    async def get_watchlist(
-        ctx: Context
-    ) -> str:
+    async def get_watchlist(ctx: Context) -> str:
         """
         Fetches the user's personal Trakt.tv watchlist of TV shows saved for later.
 
@@ -136,10 +136,13 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def mark_episode_as_watched(
         ctx: Context,
-        episode_id: Annotated[str, Field(
-            description="Trakt episode ID (numeric) obtained from get_show_episodes",
-            pattern=r"^[0-9]+$"
-        )]
+        episode_id: Annotated[
+            str,
+            Field(
+                description="Trakt episode ID (numeric) obtained from get_show_episodes",
+                pattern=r"^[0-9]+$",
+            ),
+        ],
     ) -> str:
         """
         Mark a specific TV episode as watched in the user's Trakt.tv history.
@@ -173,6 +176,6 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
 
         api = ctx.request_context.lifespan_context.api_client
         data = await api.mark_episode_as_watched(episode_id)
-        
+
         added = data.get("added", {}).get("episodes", 0)
         return f"✓ Successfully marked {added} episode(s) as watched."

@@ -82,9 +82,16 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]  # Re-exports in package __init__ files
+# Exception chaining in TraktAPIClient._make_request is left as is until the
+# client's error handling is reworked (step 3 of the modernization plan).
+"src/api/__init__.py" = ["B904"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["src"]
+
+[tool.ruff.format]
+# Keep the formatter out of Markdown code blocks (README is rewritten separately).
+exclude = ["*.md"]
 
 # ============================================================================
 # MYPY - static type checker

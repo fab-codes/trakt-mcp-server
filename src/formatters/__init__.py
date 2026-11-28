@@ -23,11 +23,10 @@ def format_watched_shows(shows: list[dict[str, Any]]) -> str:
         last_watched = item.get("last_watched_at", "N/A")
         last_date = last_watched[:10] if last_watched != "N/A" else "N/A"
 
-        formatted.append(
-            f"• **{title}** ({year}) — {seasons_count} seasons • Last: {last_date}"
-        )
+        formatted.append(f"• **{title}** ({year}) — {seasons_count} seasons • Last: {last_date}")
 
     return "\n".join(formatted)
+
 
 def format_show_progress(progress: dict[str, Any]) -> str:
     """
@@ -35,17 +34,17 @@ def format_show_progress(progress: dict[str, Any]) -> str:
     """
     if not progress:
         return "📺 No progress information found for this show."
-    
+
     # Get basic progress info
     aired = progress.get("aired", 0)
     completed = progress.get("completed", 0)
-    
+
     # Get last watched episode
     last_episode = progress.get("last_episode")
-    
+
     if not last_episode:
         return "📺 You haven't started watching this show yet."
-    
+
     # Extract episode details
     season_num = last_episode.get("season", "?")
     episode_num = last_episode.get("number", "?")
@@ -53,16 +52,16 @@ def format_show_progress(progress: dict[str, Any]) -> str:
     overview = last_episode.get("overview", "No description available")
     episode_ids = last_episode.get("ids", {})
     trakt_id = episode_ids.get("trakt", "N/A")
-    
+
     # Build formatted output
     formatted = [
-        f"📺 **Last Episode Watched**\n",
+        "📺 **Last Episode Watched**\n",
         f"**Season {season_num}, Episode {episode_num}: {title}**",
         f"{overview}",
         f"ID: {trakt_id}\n",
-        f"Progress: {completed}/{aired} episodes completed"
+        f"Progress: {completed}/{aired} episodes completed",
     ]
-    
+
     # Add next episode if available
     next_episode = progress.get("next_episode")
     if next_episode:
@@ -75,8 +74,9 @@ def format_show_progress(progress: dict[str, Any]) -> str:
         formatted.append(f"ID: {next_trakt_id}")
     else:
         formatted.append("\n✅ **Show completed!**")
-    
+
     return "\n".join(formatted)
+
 
 def format_watchlist(watchlist: list[dict[str, Any]]) -> str:
     """
@@ -122,11 +122,11 @@ def format_search_results(query: str, results: list[dict[str, Any]]) -> str:
         rating = show.get("rating", 0)
 
         formatted.append(
-            f"• **{show.get('title')}** ({year}) "
-            f"— ⭐ {rating:.1f}/10 • ID: {trakt_id}"
+            f"• **{show.get('title')}** ({year}) — ⭐ {rating:.1f}/10 • ID: {trakt_id}"
         )
 
     return "\n".join(formatted)
+
 
 def format_show_all_episodes(seasons: list[dict[str, Any]]) -> str:
     """
@@ -146,23 +146,27 @@ def format_show_all_episodes(seasons: list[dict[str, Any]]) -> str:
     total_aired = sum(s.get("aired_episodes", 0) for s in regular_seasons)
 
     formatted = [
-        f"📺 **Show Episodes Overview**\n",
+        "📺 **Show Episodes Overview**\n",
         f"**Total:** {len(regular_seasons)} season{'s' if len(regular_seasons) != 1 else ''} • "
-        f"{total_episodes} episodes ({total_aired} aired)\n"
+        f"{total_episodes} episodes ({total_aired} aired)\n",
     ]
 
     # Format regular seasons
     for season_data in regular_seasons:
-        formatted.append(_format_single_season_detail(season_data, season_data.get("number", 0), compact=True))
+        formatted.append(
+            _format_single_season_detail(season_data, season_data.get("number", 0), compact=True)
+        )
 
     # Format specials
     if specials:
         for special_season in specials:
-            formatted.append(_format_single_season_detail(
-                special_season,
-                season_num=0,
-                compact=True,
-            ))
+            formatted.append(
+                _format_single_season_detail(
+                    special_season,
+                    season_num=0,
+                    compact=True,
+                )
+            )
 
     return "\n".join(formatted)
 
@@ -184,7 +188,7 @@ def format_show_season_episodes(episodes: list[dict[str, Any]], season_num: int)
     formatted = [
         f"📺 **{season_type} Episodes**\n",
         f"**Total:** {len(episodes)} episodes ({aired_count} aired)"
-        f"{' • ⭐ ' + f'{avg_rating:.1f}/10' if avg_rating > 0 else ''}\n"
+        f"{' • ⭐ ' + f'{avg_rating:.1f}/10' if avg_rating > 0 else ''}\n",
     ]
 
     for ep in episodes:
@@ -234,7 +238,7 @@ def _format_single_season_detail(
         formatted = [
             f"📺 **{season_type} Episodes**\n",
             f"**Total:** {len(episodes)} episodes ({aired_count} aired)"
-            f"{' • ⭐ ' + f'{rating:.1f}/10' if rating > 0 else ''}\n"
+            f"{' • ⭐ ' + f'{rating:.1f}/10' if rating > 0 else ''}\n",
         ]
 
         for ep in episodes:
@@ -244,10 +248,7 @@ def _format_single_season_detail(
 
 
 def _format_episode_line(
-    episode: dict[str, Any],
-    season_num: int,
-    compact: bool = True,
-    label: str | None = None
+    episode: dict[str, Any], season_num: int, compact: bool = True, label: str | None = None
 ) -> str:
     """
     Format a single episode line with consistent styling.
@@ -272,6 +273,7 @@ def _format_episode_line(
             f"  Episode ID: {ep_id}"
         )
 
+
 def format_trending_shows(trending: list[dict[str, Any]]) -> str:
     """
     Format trending shows for display.
@@ -286,9 +288,6 @@ def format_trending_shows(trending: list[dict[str, Any]]) -> str:
         watchers = item.get("watchers", 0)
         year = show.get("year", "N/A")
 
-        formatted.append(
-            f"{idx}. **{show.get('title')}** ({year}) "
-            f"— 👥 {watchers:,} watchers"
-        )
+        formatted.append(f"{idx}. **{show.get('title')}** ({year}) — 👥 {watchers:,} watchers")
 
     return "\n".join(formatted)

@@ -1,4 +1,5 @@
 from typing import Annotated
+
 from fastmcp import Context, FastMCP
 from pydantic import Field
 
@@ -15,9 +16,7 @@ def register_history_tools(mcp: FastMCP) -> None:
     # GET WATCHED SHOWS
     # ================================================================
     @mcp.tool()
-    async def get_watched_shows(
-        ctx: Context
-    ) -> str:
+    async def get_watched_shows(ctx: Context) -> str:
         """
         Retrieves the complete watch history of TV shows from Trakt.tv.
 
@@ -52,10 +51,13 @@ def register_history_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def get_show_progress(
         ctx: Context,
-        show_id: Annotated[str, Field(
-            description="Trakt show ID (numeric) obtained from search_shows",
-            pattern=r"^[0-9]+$"
-        )]
+        show_id: Annotated[
+            str,
+            Field(
+                description="Trakt show ID (numeric) obtained from search_shows",
+                pattern=r"^[0-9]+$",
+            ),
+        ],
     ) -> str:
         """
         Retrieves the watch progress for a specific TV show from Trakt.tv.

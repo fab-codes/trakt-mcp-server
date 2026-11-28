@@ -23,10 +23,9 @@ def register_discovery_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def search_shows(
         ctx: Context,
-        query: Annotated[str, Field(
-            description="Search query (show title or keywords)",
-            min_length=1
-        )]
+        query: Annotated[
+            str, Field(description="Search query (show title or keywords)", min_length=1)
+        ],
     ) -> str:
         """
         Search for TV shows in the Trakt.tv database by title or keywords.
@@ -62,10 +61,13 @@ def register_discovery_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def get_show_all_episodes(
         ctx: Context,
-        show_id: Annotated[str, Field(
-            description="Trakt show ID (numeric) obtained from search_shows",
-            pattern=r"^[0-9]+$"
-        )]
+        show_id: Annotated[
+            str,
+            Field(
+                description="Trakt show ID (numeric) obtained from search_shows",
+                pattern=r"^[0-9]+$",
+            ),
+        ],
     ) -> str:
         """
         Retrieve complete episodes overview for all seasons of a TV show.
@@ -109,14 +111,16 @@ def register_discovery_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def get_show_season_episodes(
         ctx: Context,
-        show_id: Annotated[str, Field(
-            description="Trakt show ID (numeric) obtained from search_shows",
-            pattern=r"^[0-9]+$"
-        )],
-        season: Annotated[int, Field(
-            ge=0,
-            description="Season number (0=specials, 1+=regular seasons)"
-        )]
+        show_id: Annotated[
+            str,
+            Field(
+                description="Trakt show ID (numeric) obtained from search_shows",
+                pattern=r"^[0-9]+$",
+            ),
+        ],
+        season: Annotated[
+            int, Field(ge=0, description="Season number (0=specials, 1+=regular seasons)")
+        ],
     ) -> str:
         """
         Retrieve detailed episodes for a specific season of a TV show.
@@ -161,12 +165,9 @@ def register_discovery_tools(mcp: FastMCP) -> None:
     @mcp.tool()
     async def get_trending_shows(
         ctx: Context,
-        limit: Annotated[int, Field(
-            default=10,
-            ge=1,
-            le=20,
-            description="Number of shows to return (1-20)"
-        )] = 10
+        limit: Annotated[
+            int, Field(default=10, ge=1, le=20, description="Number of shows to return (1-20)")
+        ] = 10,
     ) -> str:
         """
         Get currently trending TV shows on Trakt.tv based on community activity.

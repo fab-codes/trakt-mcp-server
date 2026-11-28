@@ -125,12 +125,11 @@ class TraktAPIClient:
 
             else:
                 logger.error(
-                    f"HTTP {e.response.status_code} error on {endpoint}: "
-                    f"{e.response.text[:200]}"
+                    f"HTTP {e.response.status_code} error on {endpoint}: {e.response.text[:200]}"
                 )
                 raise TraktAPIError(
                     f"HTTP {e.response.status_code}: {e.response.text}",
-                    status_code=e.response.status_code
+                    status_code=e.response.status_code,
                 )
 
         except httpx.TimeoutException as e:
@@ -160,22 +159,18 @@ class TraktAPIClient:
             List of watched shows with metadata
         """
         logger.info("Fetching watched shows")
-        result = await self._make_request(
-            "GET", "/sync/watched/shows", params={"extended": "full"}
-        )
+        result = await self._make_request("GET", "/sync/watched/shows", params={"extended": "full"})
         return result if isinstance(result, list) else []
 
     async def get_show_progress(self, show_id: str) -> dict[str, Any]:
         """
         Retrieve the user's progress for a specific show from Trakt.
-        
+
         Args:
             show_id: The Trakt show ID (numeric or slug)
         """
         logger.info(f"Fetching progress for show {show_id}")
-        result = await self._make_request(
-            "GET", f"/shows/{show_id}/progress/watched"
-        )
+        result = await self._make_request("GET", f"/shows/{show_id}/progress/watched")
         return result if isinstance(result, dict) else {}
 
     # ========================================================================
@@ -220,9 +215,7 @@ class TraktAPIClient:
 
         payload = {"shows": [{"ids": {"trakt": int(show_id)}}]}
 
-        result = await self._make_request(
-            "POST", "/sync/watchlist/remove", json=payload
-        )
+        result = await self._make_request("POST", "/sync/watchlist/remove", json=payload)
         return result if isinstance(result, dict) else {}
 
     # ========================================================================
@@ -270,9 +263,7 @@ class TraktAPIClient:
         )
         return result if isinstance(result, list) else []
 
-    async def get_show_season_episodes(
-        self, show_id: str, season: int
-    ) -> list[dict[str, Any]]:
+    async def get_show_season_episodes(self, show_id: str, season: int) -> list[dict[str, Any]]:
         """
         Get detailed episodes for a specific season.
 
