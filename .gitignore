@@ -4,9 +4,20 @@ __pycache__/
 *$py.class
 *.so
 .Python
+*.egg-info/
+build/
+dist/
+
+# Virtual environments (uv creates .venv/)
+.venv/
 venv/
 ENV/
 env/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
 # Environment variables
 .env
