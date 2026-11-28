@@ -40,7 +40,7 @@ def register_history_tools(mcp: FastMCP) -> None:
         """
         logger.info("Fetching watched shows...")
 
-        api = ctx.request_context.lifespan_context.api_client
+        api = ctx.lifespan_context.api_client
         data = await api.get_watched_shows()
 
         return format_watched_shows(data)
@@ -86,7 +86,7 @@ def register_history_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Fetching progress for show {show_id}")
 
-        api = ctx.request_context.lifespan_context.api_client
+        api = ctx.lifespan_context.api_client
         data = await api.get_show_progress(show_id)
 
         return format_show_progress(data)

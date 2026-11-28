@@ -54,7 +54,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Adding show {show_id} to watchlist...")
 
-        api = ctx.request_context.lifespan_context.api_client
+        api = ctx.lifespan_context.api_client
         data = await api.add_to_watchlist(show_id)
 
         added = data.get("added", {}).get("shows", 0)
@@ -87,7 +87,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Removing show {show_id} from watchlist...")
 
-        api = ctx.request_context.lifespan_context.api_client
+        api = ctx.lifespan_context.api_client
         data = await api.remove_from_watchlist(show_id)
 
         deleted = data.get("deleted", {}).get("shows", 0)
@@ -125,7 +125,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info("Fetching watchlist...")
 
-        api = ctx.request_context.lifespan_context.api_client
+        api = ctx.lifespan_context.api_client
         data = await api.get_watchlist()
 
         return format_watchlist(data)
@@ -174,7 +174,7 @@ def register_watchlist_tools(mcp: FastMCP) -> None:
         """
         logger.info(f"Marking episode {episode_id} as watched")
 
-        api = ctx.request_context.lifespan_context.api_client
+        api = ctx.lifespan_context.api_client
         data = await api.mark_episode_as_watched(episode_id)
 
         added = data.get("added", {}).get("episodes", 0)
