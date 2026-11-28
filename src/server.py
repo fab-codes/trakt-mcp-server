@@ -7,6 +7,7 @@ from fastmcp import FastMCP
 from src.api import TraktAPIClient
 from src.tools import register_all_tools
 from src.utils.logger import get_logger
+from src.version import __version__
 
 logger = get_logger(__name__)
 
@@ -45,7 +46,7 @@ async def lifespan(server: FastMCP) -> AsyncIterator[AppContext]:
 
 
 # Create the FastMCP server with lifespan
-mcp = FastMCP(name="Trakt.tv MCP Server", version="0.0.3", lifespan=lifespan)
+mcp = FastMCP(name="Trakt.tv MCP Server", version=__version__, lifespan=lifespan)
 
 # Register all tools
 register_all_tools(mcp)

@@ -16,6 +16,7 @@ from src.exceptions import (
     TraktAPIError,
 )
 from src.utils.logger import get_logger
+from src.version import __version__
 
 logger = get_logger(__name__)
 
@@ -58,7 +59,7 @@ class TraktAPIClient:
             limits=limits,
             headers={
                 "Content-Type": "application/json",
-                "User-Agent": "TraktMCPServer/0.0.3",
+                "User-Agent": f"TraktMCPServer/{__version__}",
                 "trakt-api-version": AppConfig.TRAKT_API_VERSION,
                 "trakt-api-key": AppConfig.TRAKT_CLIENT_ID,
                 "Authorization": f"Bearer {AppConfig.TRAKT_ACCESS_TOKEN}",
