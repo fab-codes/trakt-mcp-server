@@ -51,6 +51,9 @@ trakt-mcp = "main:main"
 [tool.setuptools]
 packages = ["src", "src.api", "src.config", "src.exceptions", "src.formatters", "src.tools", "src.utils"]
 # main.py lives at the repository root; ship it so the trakt-mcp script can import it.
+# Known limitation: `main` and `src` become top-level names in site-packages, generic
+# enough to clash with another package installed in the same environment. Moving the
+# code into a `trakt_mcp_server` package fixes this (separate refactoring).
 py-modules = ["main"]
 
 # ============================================================================
