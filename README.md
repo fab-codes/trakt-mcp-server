@@ -281,6 +281,8 @@ uv run fastmcp run src/server.py:mcp
 | `TRAKT_API_VERSION` | No | `2` | Trakt API version |
 | `LOG_LEVEL` | No | `INFO` | Logging verbosity |
 
+The `.env` file is read only for the variables above; it is not exported to the environment. Set anything else, such as `HTTPS_PROXY` or `SSL_CERT_FILE`, in the real environment. FastMCP reads its own `FASTMCP_*` settings from a `.env` in the current directory (the repository root when started with `uv --directory`, as shown below).
+
 ### API Client Configuration
 
 The TraktAPIClient is configured in [src/api/__init__.py](src/api/__init__.py):
