@@ -17,6 +17,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # reach it (outside, it defaults to 127.0.0.1). Publish the port on loopback only.
 ENV FASTMCP_HOST=0.0.0.0
 
+# FastMCP's startup banner asks pypi.org whether a newer FastMCP exists. In the image
+# the version is pinned by uv.lock, and the cached answer is lost with each new
+# container; without network the check also delays startup by about 2 seconds.
+ENV FASTMCP_CHECK_FOR_UPDATES=off
+
 # Non-root user
 RUN adduser --disabled-password --gecos '' appuser
 
