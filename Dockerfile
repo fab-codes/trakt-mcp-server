@@ -13,6 +13,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH"
 
+# Inside the container the server must listen on every interface for Docker to
+# reach it (outside, it defaults to 127.0.0.1). Publish the port on loopback only.
+ENV FASTMCP_HOST=0.0.0.0
+
 # Non-root user
 RUN adduser --disabled-password --gecos '' appuser
 

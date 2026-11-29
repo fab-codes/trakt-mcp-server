@@ -27,9 +27,11 @@ def main() -> None:
 
         if "--http" in sys.argv:
             logger.info("Starting Streamable HTTP server on port 8000...")
-            # Reject requests whose Host or Origin is not local (DNS rebinding from a
-            # web page), as the MCP spec requires: FastMCP leaves the check off by default.
-            mcp.run(transport="http", host="0.0.0.0", host_origin_protection=True)
+            # Host and port come from FASTMCP_HOST/FASTMCP_PORT (default 127.0.0.1:8000;
+            # the Docker image sets 0.0.0.0). Requests whose Host or Origin is not local
+            # (DNS rebinding from a web page) are rejected, as the MCP spec requires:
+            # FastMCP leaves the check off by default.
+            mcp.run(transport="http", host_origin_protection=True)
         else:
             logger.info("Starting stdio server...")
             mcp.run(transport="stdio")

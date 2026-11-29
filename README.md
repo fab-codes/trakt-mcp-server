@@ -248,7 +248,8 @@ uv run trakt-mcp --http
 **Characteristics:**
 - Full bidirectional communication via HTTP
 - Multiple concurrent client support
-- Server runs on `0.0.0.0:8000`
+- Listens on `127.0.0.1:8000` (`FASTMCP_HOST`/`FASTMCP_PORT` to change it; the Docker image uses `0.0.0.0`, published on `127.0.0.1:38000` by compose)
+- Rejects requests whose `Host` or `Origin` is not local (DNS rebinding protection)
 - Supports streaming responses
 - Production-grade scalability
 
