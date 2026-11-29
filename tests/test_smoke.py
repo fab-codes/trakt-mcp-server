@@ -9,7 +9,7 @@ import pytest
 from fastmcp import Client
 
 from src.api import TraktAPIClient
-from src.config import ConfigurationError, get_settings
+from src.config import ENV_FILE, ConfigurationError, get_settings
 from src.server import mcp
 
 EXPECTED_TOOLS = {
@@ -54,5 +54,8 @@ async def test_search_shows_returns_formatted_text(monkeypatch: pytest.MonkeyPat
 def test_missing_credentials_raise_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("TRAKT_CLIENT_ID")
 
-    with pytest.raises(ConfigurationError, match="TRAKT_CLIENT_ID: required"):
+    with pytest.raises(ConfigurationError, match="TRAKT_CLIENT_ID: required") as excinfo:
         get_settings()
+
+    # The hint must not depend on where the code is installed (/app/.env, site-packages/.env).
+    assert str(ENV_FILE) not in str(excinfo.value)

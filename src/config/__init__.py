@@ -68,9 +68,13 @@ def _load(settings_cls: type[_SettingsT]) -> _SettingsT:
             f"{_REASONS.get(error['type'], error['msg'])}"
             for error in exc.errors()
         )
+        # No ENV_FILE path in the hint: it depends on where the code is installed
+        # (/app/.env in the Docker image, site-packages/.env from a wheel).
         raise ConfigurationError(
-            f"Invalid configuration. Set these environment variables or add them to {ENV_FILE}:\n"
-            f"{problems}"
+            "Invalid configuration. Set these environment variables:\n"
+            f"{problems}\n"
+            "In a clone of the repository you can also put them in the .env file "
+            "at its root (see .env.example)."
         ) from None
 
 
