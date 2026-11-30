@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,15 +8,12 @@ version = "0.0.3"
 description = "A production-ready Model Context Protocol (MCP) server for Trakt.tv API"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
-authors = [
-    {name = "Fabrizio Greco"}
-]
+license = "MIT"
+authors = [{ name = "Fabrizio Greco" }]
 keywords = ["mcp", "trakt", "model-context-protocol", "ai", "llm", "fastmcp"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -26,35 +23,20 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Application Frameworks",
     "Topic :: Communications",
 ]
-
 dependencies = [
-    "fastmcp>=2.14.0",
-    "httpx>=0.28.0",
-    "python-dotenv>=1.2.0",
-    "pydantic>=2.10.0",
-    "pydantic-settings>=2.6.0",
-    "tenacity>=9.0.0",
+    "fastmcp>=4.2.6,<5",
+    "httpx[http2]>=0.29",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "tenacity>=9.2",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.24.0",
-    "pytest-cov>=6.0.0",
-    "pytest-mock>=3.14.0",
-    "ruff>=0.8.0",
-    "black>=25.0.0",
-    "mypy>=1.13.0",
-    "pre-commit>=4.0.0",
-]
-logging = [
-    "python-json-logger>=3.2.0",
-]
-monitoring = [
-    "prometheus-client>=0.21.0",
-]
-cache = [
-    "diskcache>=5.6.0",
+    "mypy>=2.4",
+    "pytest>=9.2",
+    "pytest-asyncio>=1.5",
+    "ruff>=0.17.6",
 ]
 
 [project.urls]
@@ -66,30 +48,21 @@ Documentation = "https://github.com/fab-codes/trakt-mcp-server#readme"
 [project.scripts]
 trakt-mcp = "main:main"
 
-[project.entry-points."fastmcp"]
-trakt = "src.server:mcp"
-
 [tool.setuptools]
 packages = ["src", "src.api", "src.config", "src.exceptions", "src.formatters", "src.tools", "src.utils"]
-
-[tool.setuptools.package-data]
-"*" = ["*.toml", "*.yaml", "*.yml"]
+# main.py lives at the repository root; ship it so the trakt-mcp script can import it.
+# Known limitation: `main` and `src` become top-level names in site-packages, generic
+# enough to clash with another package installed in the same environment. Moving the
+# code into a `trakt_mcp_server` package fixes this (separate refactoring).
+py-modules = ["main"]
 
 # ============================================================================
-# RUFF - Fast Python Linter & Formatter (2025 Standard)
+# RUFF - linter and formatter
 # ============================================================================
+# target-version is inferred from requires-python; the default exclude list
+# already covers .git, .venv, venv, build, dist and caches.
 [tool.ruff]
 line-length = 100
-target-version = "py311"
-exclude = [
-    ".git",
-    ".venv",
-    "venv",
-    "__pycache__",
-    "build",
-    "dist",
-    "*.egg-info",
-]
 
 [tool.ruff.lint]
 select = [
@@ -102,45 +75,35 @@ select = [
     "B",      # flake8-bugbear
     "C4",     # flake8-comprehensions
     "SIM",    # flake8-simplify
-    "TCH",    # flake8-type-checking
+    "TC",     # flake8-type-checking
     "RUF",    # Ruff-specific rules
     "ASYNC",  # flake8-async
 ]
 ignore = [
     "E501",   # Line too long (handled by formatter)
-    "B008",   # Do not perform function calls in argument defaults
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]  # Unused imports in __init__ files
-"tests/**/*.py" = ["S101"]  # Allow assert in tests
+"__init__.py" = ["F401"]  # Re-exports in package __init__ files
+# Exception chaining in TraktAPIClient._make_request is left as is until the
+# client's error handling is reworked (step 3 of the modernization plan).
+"src/api/__init__.py" = ["B904"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["src"]
-section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
+
+[tool.ruff.format]
+# Keep the formatter out of Markdown code blocks (README is rewritten separately).
+exclude = ["*.md"]
 
 # ============================================================================
-# BLACK - Code Formatter (2025 Standard)
-# ============================================================================
-[tool.black]
-line-length = 100
-target-version = ["py311", "py312", "py313"]
-include = '\.pyi?$'
-extend-exclude = '''
-/(
-  | \.git
-  | \.venv
-  | venv
-  | build
-  | dist
-)/
-'''
-
-# ============================================================================
-# MYPY - Static Type Checker (2025 Standard)
+# MYPY - static type checker
 # ============================================================================
 [tool.mypy]
 python_version = "3.11"
+plugins = ["pydantic.mypy"]
+# `src` has no __init__.py (namespace package): map files to module names from the repo root.
+explicit_package_bases = true
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
@@ -151,70 +114,13 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 warn_no_return = true
 strict_equality = true
-strict_concatenate = true
-
-[[tool.mypy.overrides]]
-module = [
-    "fastmcp.*",
-    "dotenv.*",
-]
-ignore_missing_imports = true
+extra_checks = true
 
 # ============================================================================
-# PYTEST - Testing Framework (2025 Standard)
+# PYTEST
 # ============================================================================
 [tool.pytest.ini_options]
-minversion = "8.0"
+testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-testpaths = ["tests"]
-python_files = ["test_*.py", "*_test.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
-addopts = [
-    "-ra",
-    "--strict-markers",
-    "--strict-config",
-    "--showlocals",
-    "--tb=short",
-    "--cov=src",
-    "--cov-report=term-missing",
-    "--cov-report=html",
-    "--cov-report=xml",
-]
-markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks tests as integration tests",
-    "unit: marks tests as unit tests",
-]
-
-# ============================================================================
-# COVERAGE - Code Coverage (2025 Standard)
-# ============================================================================
-[tool.coverage.run]
-source = ["src"]
-omit = [
-    "*/tests/*",
-    "*/__pycache__/*",
-    "*/venv/*",
-    "*/.venv/*",
-]
-branch = true
-
-[tool.coverage.report]
-precision = 2
-show_missing = true
-skip_covered = false
-exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise AssertionError",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
-    "@abstractmethod",
-    "@overload",
-]
-
-[tool.coverage.html]
-directory = "htmlcov"
+addopts = ["-ra", "--strict-markers", "--strict-config"]

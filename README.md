@@ -37,7 +37,8 @@ trakt-mcp-server/
 │   │   └── discovery.py        # Search and trending tools
 │   └── utils/
 │       └── logger.py           # Structured logging configuration
-├── requirements.txt            # Python dependencies
+├── pyproject.toml              # Project metadata, dependencies and tool config
+├── uv.lock                     # Locked dependency versions (uv)
 ├── .env.example               # Environment configuration template
 └── README.md                  # This file
 ```
@@ -146,7 +147,8 @@ Get real-time trending shows based on community activity.
 
 ## Prerequisites
 
-- **Python 3.8+** (recommended: 3.11+ for optimal async performance)
+- **Python 3.11+** (3.13 is used for development and in the Docker image)
+- **[uv](https://docs.astral.sh/uv/)** for dependency management
 - **Trakt.tv account** (free registration at [trakt.tv](https://trakt.tv))
 - **Trakt API credentials** (Client ID and OAuth Access Token)
 
@@ -159,31 +161,21 @@ git clone <repository-url>
 cd trakt-mcp-server
 ```
 
-### 2. Create Virtual Environment
+### 2. Install Dependencies
 
 ```bash
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS/Linux
-source venv/bin/activate
+uv sync
 ```
 
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
+This creates `.venv/` and installs the locked versions from `uv.lock`, including the dev tools (pytest, ruff, mypy). Use `uv sync --no-dev` for runtime dependencies only.
 
 **Dependencies:**
-- `mcp` - FastMCP framework for MCP server implementation
-- `httpx` - High-performance async HTTP client for Trakt API
-- `python-dotenv` - Environment variable management
-- `pydantic` - Data validation (dependency of FastMCP)
+- `fastmcp` - FastMCP framework for MCP server implementation
+- `httpx[http2]` - High-performance async HTTP client for Trakt API (HTTP/2)
+- `pydantic-settings` - Configuration from environment variables and `.env`
+- `tenacity` - Retries with exponential backoff
 
-### 4. Configure Environment
+### 3. Configure Environment
 
 ```bash
 cp .env.example .env
@@ -222,7 +214,7 @@ LOG_LEVEL=INFO  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
 
 4. **Verify Configuration**
    ```bash
-   python -c "from src.config import AppConfig; print('✓ Configuration valid')"
+   uv run python -c "from src.config import get_settings; get_settings(); print('✓ Configuration valid')"
    ```
 
 ## Usage
@@ -236,7 +228,7 @@ The server supports two transport protocols optimized for different use cases:
 Best for local development and MCP client integrations (Claude Desktop, etc.)
 
 ```bash
-python main.py
+uv run trakt-mcp
 ```
 
 **Characteristics:**
@@ -250,13 +242,14 @@ python main.py
 Recommended for production deployments and network access
 
 ```bash
-python main.py --http
+uv run trakt-mcp --http
 ```
 
 **Characteristics:**
 - Full bidirectional communication via HTTP
 - Multiple concurrent client support
-- Server runs on `0.0.0.0:8000`
+- Listens on `127.0.0.1:8000` (`FASTMCP_HOST`/`FASTMCP_PORT` to change it; the Docker image uses `0.0.0.0`, published on `127.0.0.1:38000` by compose)
+- Rejects requests whose `Host` or `Origin` is not local (DNS rebinding protection)
 - Supports streaming responses
 - Production-grade scalability
 
@@ -266,14 +259,15 @@ HTTP Endpoint: http://localhost:8000
 Protocol: Streamable HTTP (MCP standard)
 ```
 
-### Running as Module
+### Other Ways to Start
 
 ```bash
-# stdio mode
-python -m trakt_mcp_server
+# Same as `uv run trakt-mcp`, running the script directly
+uv run main.py          # stdio
+uv run main.py --http   # HTTP
 
-# HTTP mode
-python -m trakt_mcp_server --http
+# FastMCP CLI with the server object (the entrypoint used by FastMCP Cloud)
+uv run fastmcp run src/server.py:mcp
 ```
 
 ## Configuration
@@ -284,8 +278,10 @@ python -m trakt_mcp_server --http
 |----------|----------|---------|-------------|
 | `TRAKT_CLIENT_ID` | Yes | - | Trakt API Client ID |
 | `TRAKT_ACCESS_TOKEN` | Yes | - | OAuth Access Token |
-| `TRAKT_API_VERSION` | Yes | `2` | Trakt API version |
+| `TRAKT_API_VERSION` | No | `2` | Trakt API version |
 | `LOG_LEVEL` | No | `INFO` | Logging verbosity |
+
+The `.env` file is read only for the variables above; it is not exported to the environment. Set anything else, such as `HTTPS_PROXY` or `SSL_CERT_FILE`, in the real environment. FastMCP reads its own `FASTMCP_*` settings from a `.env` in the current directory (the repository root when started with `uv --directory`, as shown below).
 
 ### API Client Configuration
 
@@ -319,10 +315,10 @@ This server implements the [Model Context Protocol](https://modelcontextprotocol
 **1. Start the Server**
 ```bash
 # For local MCP clients
-python main.py
+uv run trakt-mcp
 
 # For network-accessible deployment
-python main.py --http
+uv run trakt-mcp --http
 ```
 
 **2. Configure Client**
@@ -332,9 +328,8 @@ For stdio transport (Claude Desktop example):
 {
   "mcpServers": {
     "trakt": {
-      "command": "python",
-      "args": ["main.py"],
-      "cwd": "/path/to/trakt-mcp-server",
+      "command": "uv",
+      "args": ["--directory", "/path/to/trakt-mcp-server", "run", "trakt-mcp"],
       "env": {
         "TRAKT_CLIENT_ID": "your_client_id",
         "TRAKT_ACCESS_TOKEN": "your_token"
@@ -395,7 +390,7 @@ The logger ([src/utils/logger.py](src/utils/logger.py)) provides structured outp
 For troubleshooting, enable debug logging:
 
 ```bash
-LOG_LEVEL=DEBUG python main.py
+LOG_LEVEL=DEBUG uv run trakt-mcp
 ```
 
 Provides detailed information:

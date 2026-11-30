@@ -8,7 +8,7 @@ from tenacity import (
     wait_exponential,
 )
 
-from src.config import AppConfig
+from src.config import get_settings
 from src.exceptions import (
     AuthenticationError,
     NetworkError,
@@ -16,6 +16,7 @@ from src.exceptions import (
     TraktAPIError,
 )
 from src.utils.logger import get_logger
+from src.version import __version__
 
 logger = get_logger(__name__)
 
@@ -36,6 +37,9 @@ class TraktAPIClient:
 
     def __init__(self) -> None:
         """Initialize the Trakt API client with advanced configuration."""
+
+        # Raises ConfigurationError (clear message) if the credentials are missing
+        settings = get_settings()
 
         # Configure timeouts
         timeout = httpx.Timeout(
@@ -58,10 +62,10 @@ class TraktAPIClient:
             limits=limits,
             headers={
                 "Content-Type": "application/json",
-                "User-Agent": "TraktMCPServer/0.0.3",
-                "trakt-api-version": AppConfig.TRAKT_API_VERSION,
-                "trakt-api-key": AppConfig.TRAKT_CLIENT_ID,
-                "Authorization": f"Bearer {AppConfig.TRAKT_ACCESS_TOKEN}",
+                "User-Agent": f"TraktMCPServer/{__version__}",
+                "trakt-api-version": settings.trakt_api_version,
+                "trakt-api-key": settings.trakt_client_id,
+                "Authorization": f"Bearer {settings.trakt_access_token.get_secret_value()}",
             },
             follow_redirects=True,
             http2=True,
@@ -104,7 +108,8 @@ class TraktAPIClient:
             if response.status_code == 204 or not response.content:
                 return {}
 
-            return response.json()
+            data: dict[str, Any] | list[dict[str, Any]] = response.json()
+            return data
 
         except httpx.HTTPStatusError as e:
             # Client errors (4xx) - don't retry
@@ -125,12 +130,11 @@ class TraktAPIClient:
 
             else:
                 logger.error(
-                    f"HTTP {e.response.status_code} error on {endpoint}: "
-                    f"{e.response.text[:200]}"
+                    f"HTTP {e.response.status_code} error on {endpoint}: {e.response.text[:200]}"
                 )
                 raise TraktAPIError(
                     f"HTTP {e.response.status_code}: {e.response.text}",
-                    status_code=e.response.status_code
+                    status_code=e.response.status_code,
                 )
 
         except httpx.TimeoutException as e:
@@ -160,22 +164,18 @@ class TraktAPIClient:
             List of watched shows with metadata
         """
         logger.info("Fetching watched shows")
-        result = await self._make_request(
-            "GET", "/sync/watched/shows", params={"extended": "full"}
-        )
+        result = await self._make_request("GET", "/sync/watched/shows", params={"extended": "full"})
         return result if isinstance(result, list) else []
 
     async def get_show_progress(self, show_id: str) -> dict[str, Any]:
         """
         Retrieve the user's progress for a specific show from Trakt.
-        
+
         Args:
             show_id: The Trakt show ID (numeric or slug)
         """
         logger.info(f"Fetching progress for show {show_id}")
-        result = await self._make_request(
-            "GET", f"/shows/{show_id}/progress/watched"
-        )
+        result = await self._make_request("GET", f"/shows/{show_id}/progress/watched")
         return result if isinstance(result, dict) else {}
 
     # ========================================================================
@@ -220,9 +220,7 @@ class TraktAPIClient:
 
         payload = {"shows": [{"ids": {"trakt": int(show_id)}}]}
 
-        result = await self._make_request(
-            "POST", "/sync/watchlist/remove", json=payload
-        )
+        result = await self._make_request("POST", "/sync/watchlist/remove", json=payload)
         return result if isinstance(result, dict) else {}
 
     # ========================================================================
@@ -270,9 +268,7 @@ class TraktAPIClient:
         )
         return result if isinstance(result, list) else []
 
-    async def get_show_season_episodes(
-        self, show_id: str, season: int
-    ) -> list[dict[str, Any]]:
+    async def get_show_season_episodes(self, show_id: str, season: int) -> list[dict[str, Any]]:
         """
         Get detailed episodes for a specific season.
 

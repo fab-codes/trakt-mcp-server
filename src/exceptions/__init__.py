@@ -10,7 +10,9 @@ class TraktAPIError(Exception):
 class AuthenticationError(TraktAPIError):
     """Exception raised when authentication fails."""
 
-    def __init__(self, message: str = "Authentication required. Please configure TRAKT_ACCESS_TOKEN."):
+    def __init__(
+        self, message: str = "Authentication required. Please configure TRAKT_ACCESS_TOKEN."
+    ):
         super().__init__(message, status_code=401)
 
 
